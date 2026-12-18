@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>观澜 01 · 参赛说明</title>
+<style>body{max-width:780px;margin:16px auto;color:#123046;font:14px/1.5 'Microsoft YaHei',sans-serif}h1{font-size:25px}h2{font-size:17px;color:#087367;border-bottom:1px solid #cadcdd;margin:8px 0 4px}p{margin:5px 0}a{color:#007472}@page{size:A4;margin:15mm}</style>
+<h1>观澜 01　大客流风险识别与预警 · V3.5</h1>
+<p>SAIG 订单 01　｜　选手编号 15　｜　Windows 本地离线版</p>
+<h2>启动与环境</h2>
+<p>源码版请按 README 安装依赖，运行 python 程序/main.py 并保持窗口开启。浏览器未打开时访问命令窗口显示的本机地址。建议 Windows 10/11 x64、四核处理器、16 GB 内存和支持 DirectML 的独立显卡。无可用独显时使用 CPU，速度可能下降。关闭命令窗口结束服务。</p>
+<h2>识别与提示</h2>
+<p>自动模式以 CSRNet 密度图估算首帧人数，达到 100 人时采用密度积分，否则调用 YOLOX-S 行人检测。可在识别设置中切换。密集模式按网格中心对所画区域积分。先显示人数和预警，再叠加可检测到的行人框。黄点按框上部估计头位，不能逐一定位人头。框和点均不参与密度计数。稀疏模式按框底中心计数，支持单图补点、排除及撤销。</p>
+<p>置信度默认最低 12%，可能增加误检。密集模式下这个滑块只筛选辅助标记。长图点「铺满」后拖动，双击或按住 Ctrl 滚轮缩放，「全图」复位。「大图」可扩大查看区域，按 Esc 退出。</p>
+<p>绘制区域后填写实际面积。按人数除以实际面积分为四个数字等级。全图或局部超阈值时置顶提示。初始面积和阈值仅用于演示。仅供人工复核，无人脸识别、身份比对和自动处置。</p>
+<h2>五分钟演示</h2>
+<p>第 1 分钟换图并核对人数。第 2 分钟画区、开热力图与分区点数。第 3 分钟调整预警设置核对四级数字和拥挤提示。第 4 分钟多选同机位等间隔连续图片，按文件名排序，画线并设置方向。第 5 分钟核对进出和趋势，展示自测结果。</p>
+<p>跨线只统计相邻帧匹配成功的行人框，密集遮挡可能严重漏计。至少三张图后按首尾人数线性外推 5 和 10 分钟。截图 5 为重复图功能检查。截图 8、9 展示远景复查和运行后台。截图 6、7 在站口样图上手动切换密集模式，展示辅助标记和放大。</p>
+<h2>来源和许可</h2>
+<p><a href="https://huggingface.co/rootstrap-org/crowd-counting">Rootstrap CSRNet</a> 发布者模型卡标注 MIT，原权重转为 ONNX。<a href="https://github.com/Megvii-BaseDetection/YOLOX">Megvii YOLOX-S</a> 采用项目官方 ONNX，项目许可 Apache-2.0。模型卡及许可文本在程序目录。稀疏复核采用本地 AI 合成样图训练的候选分类器。ONNX Runtime、NumPy、Pillow 和 Python 安装后离线运行。</p>
+<p>6 张内置图片为 AI 生成，来源为本地 cctv_test_images 和 cctv_same_cam_500，界面标记 AI 生成。不得导入真实监控。演示仅用于导师席验收。</p>
+<h2>自测与局限</h2>
+<p><a href="https://huggingface.co/datasets/KTAEHWA/shanghaitech-crowd-counting">ShanghaiTech Part A 测试集</a>镜像前 10 张共 4889 人，自动模式未人工修改，绝对偏差合计 716，综合误差 14.65%。3/10 张误差在 10% 以内，未稳定达标。RTX 5060 Laptop 预热后该组后端计数 31–133 ms/张，辅助标记另需 155–562 ms/张，不含浏览器和启动耗时。远景复查与 CPU 回退可能超过一秒。详见<a href="自动计数测试.csv">逐图数据</a>。未打包外测原图。<a href="模型权重与训练/模型权重与完整训练方法.html">权重与训练记录</a>。</p>

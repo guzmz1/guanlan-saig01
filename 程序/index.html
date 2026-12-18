@@ -1,0 +1,343 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>观澜 01 V3.5 · 客流研判</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1550px;background:#09131f;color:#ecf6ff;font:14px "Microsoft YaHei",sans-serif;padding:20px 3%}header,nav,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #293947}strong{font-size:23px;letter-spacing:2px}i{font-style:normal;color:#55e5cc}small,footer,label{color:#9db3c8;font-size:13px}button,input,select{background:#1c3044;border:1px solid #34485f;color:white;padding:8px;border-radius:6px;font:inherit}button,select{cursor:pointer}button:hover,.on{background:#53e0cb;color:#09212a}input{width:68px;padding:6px}main{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:18px;margin:18px 0}section,aside{border:1px solid #25384b;background:#101f30;border-radius:14px;padding:16px}canvas{display:block;width:100%;margin:14px auto;background:#060e18;cursor:crosshair;touch-action:none}h3{margin:0 0 12px;font-size:15px}hr{border:0;border-top:1px solid #293d51;margin:17px 0}b{font-size:44px}em{font: bold 21px Arial}#strip img{width:15.3%;aspect-ratio:1.6;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}#strip img:hover,#strip .active{border-color:#53e0cb}#strip{display:flex;justify-content:space-between;margin-top:12px}p{line-height:1.7;margin:8px 0}footer{line-height:1.8}@media(max-width:940px){main{grid-template-columns:1fr}}
+button:disabled{opacity:.42;cursor:default}#notice{margin-top:10px;padding:9px 12px;background:#15394a;color:#87f5e0;border-left:3px solid #52dcbe}#strip button{width:15.8%;padding:3px;font-size:12px}#strip img{width:100%;display:block;margin-bottom:4px}#strip .active{outline:2px solid #55e5cc}#audit{color:#e7f4ff}canvas{margin:8px 0}#stage{position:relative}#badge{position:absolute;top:7px;right:8px;background:#071829d9;color:white;padding:4px 9px;pointer-events:none}#switcher{padding:10px 0 15px;gap:6px}#switcher button{font-weight:bold}#engine{color:#6ce7d2;font-size:13px;margin-left:auto}#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:9px 0}#tiles span{border-radius:4px;padding:3px 0;text-align:center;background:#1d394b}body.point #ringsLabel,body.point #boxLabel,body.point #denseMode,body.point #legacy{display:none}#legacy{display:flex;gap:10px;flex-wrap:wrap}#stats{margin-top:12px}#tileblock[hidden]{display:none}#warning{position:sticky;top:0;z-index:9;background:#af1530;color:white;padding:12px 20px;margin:12px 0;border-radius:10px;border:2px solid #ff8c89;box-shadow:0 4px 24px #0005}#warning strong{font-size:21px;letter-spacing:.5px}#why{font-size:15px;font-weight:600}#warning small{color:#ffe6e4}#warning.history{background:#7f3411;border-color:#ffa563}body.danger #stage{outline:4px solid #ff4c60;outline-offset:2px}#warning[hidden]{display:none}#switcher{flex-wrap:wrap}#limits{margin:12px 0;border-top:1px solid #314456;padding-top:12px}#limits summary{cursor:pointer;color:#c5d9ea}#limits input{width:70px}#limits p{font-size:12px;color:#b5cadd}#notice{line-height:1.55}#warning .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}#warning[hidden]{display:none}
+[hidden]{display:none!important}
+body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;max-width:1510px;background:#091421;padding:16px 2.6%}
+header{gap:16px;border:0;padding-bottom:2px}header strong{letter-spacing:1px}header strong span{font-weight:400;font-size:16px;color:#c7d7e5;margin-left:16px}
+#upload{font-weight:700;padding:10px 20px}button{padding:8px 13px;transition:background .15s}
+main{align-items:start;grid-template-columns:minmax(0,1fr) 318px;gap:16px;margin-top:16px}
+nav{margin-bottom:14px;gap:7px}nav label{display:flex;align-items:center;gap:6px;color:#d6e4ed;padding:7px 6px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:#57dcc4;margin:0}
+#stage{border-radius:6px;overflow:hidden;background:#07111e}canvas{margin:0;cursor:default}body.edit canvas{cursor:crosshair}#badge{font-size:12px}
+#notice{margin:0 0 12px;border-radius:5px}#editrow{margin-bottom:12px}
+#meta{justify-content:space-between;gap:4px;margin:12px 0;color:#adc3d5;font-size:13px}#statusText{overflow-wrap:anywhere}
+h3{font-size:15px}#count{font-size:52px;line-height:1.25}#metrics{justify-content:space-between;margin-bottom:12px}#metrics small{display:block}#metrics em{font-size:24px}
+aside{padding:20px}aside details,#limits{border-top:1px solid #304156;padding:0;margin:0}summary,#limits summary{cursor:pointer;color:#ecf5fc;font-weight:600;padding:16px 0;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right;color:#8facbf}details[open] summary:after{content:'−'}
+aside details[open]{padding-bottom:14px}aside details label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}aside input{width:76px}aside input[type=range]{width:117px;accent-color:#52dec2}select{width:100%;padding:10px}#settings small,#flow small{display:block;line-height:1.6;margin-top:7px}#limits .levels{display:flex;justify-content:space-between}#limits .levels input{width:55px}
+#engine{display:block;margin:7px 0 0;font-size:12px}#audit{color:#a3becc;font-size:12px}#flow{border-top:1px solid #304156;padding:16px 0}#strip{margin-top:8px}footer{font-size:12px}#strip button{background:#112236}#strip button:hover{color:#63f2d9}
+@media(max-width:940px){main{grid-template-columns:1fr}header small{display:none}header{gap:9px}#strip{flex-wrap:wrap;gap:8px}#strip button{width:31%}header strong span{display:none}aside{padding:15px}}
+
+section,aside{min-width:0}
+#stage{isolation:isolate;background:#060f1b;border-radius:5px}
+#c{background:none;user-select:none;outline-offset:-2px}
+#stage.movable canvas{cursor:grab}
+body.edit #stage canvas{cursor:crosshair}
+#stage.dragging canvas{cursor:grabbing}
+#viewbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#viewbar button{font-size:13px;padding:5px 10px;min-height:31px}
+#viewbar button.active{color:#69ecd2;background:#123937;border-color:#286861}
+#zoomValue{font:13px Arial;text-align:center;min-width:42px;color:#d1deef}
+#viewbar small{margin-left:auto;font-size:12px}
+#badge{position:static;color:#a2bdd2;background:#182d42;border-radius:4px;margin-right:5px}
+#notice{font-size:13px;margin-bottom:10px;padding:7px 11px}
+nav{margin-bottom:10px}
+#meta{margin-bottom:0}
+#statusText{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1}
+#info{font-variant-numeric:tabular-nums}
+@media(max-width:1150px){#viewbar small{display:none}}
+@media(max-width:940px){
+ body{padding:10px 2%}main{gap:10px;margin:10px 0}section,aside{padding:11px}
+ #warning{padding:8px 12px}#warning .row{gap:6px}#warning strong{font-size:16px}#why{font-size:13px}
+ #warning small{display:none}#notice{font-size:12px}
+ header strong{font-size:18px}nav{gap:5px}nav label{font-size:12px;padding:4px}
+ #upload{padding:8px 10px}#strip{gap:6px}#strip button{width:31%}
+ #viewbar #badge{display:none}#viewbar button{padding:5px 8px}
+}
+
+body.large{max-width:none;padding:8px 12px}
+.large header,.large aside,.large footer,.large #meta,.large section>hr,.large section>h3,.large #strip{display:none}
+.large main{display:block;margin:0}
+.large section{border:none;padding:6px;background:transparent}
+.large #warning{margin:0 0 6px}
+.large #viewbar small{display:none}
+#compactCount{display:none;color:#64e6d4;font-size:14px;margin-left:auto}
+.large #compactCount{display:block}
+@media(max-width:940px){#compactCount{display:block}#viewbar{gap:4px}#viewbar button{padding:4px 7px}}
+</style>
+<header><strong><i>◩ 观澜</i> 01<span>客流研判</span></strong><small>V3.5 · 离线参赛版</small><i style="margin-left:auto">● 本地离线</i><a href="/admin" target="_blank" rel="noopener" style="color:#c3dbe9;text-decoration:none">运行后台</a><button id=upload title="多选可导入连续图片" class=on onclick="picker.click()">＋ 导入图片</button><input id=picker hidden type=file multiple accept="image/jpeg,image/png,image/webp"></header>
+<div id=warning hidden role=alert aria-live=assertive aria-atomic=true><div class=row><strong id=alarmTitle></strong><span id=why></span></div><small id=advice></small></div>
+<main><section>
+
+<nav><button id=draw onclick="mode('roi')">绘制区域</button><button id=whole hidden onclick="roi=full;cancelTool()">全画面</button>
+<button id=line hidden onclick="mode('gate')">画出入口线</button><button id=reverseLine hidden onclick="gate.reverse();render()">反向</button>
+<button id=correct onclick="toggleEdit()">人工复核</button><button id=cancel hidden onclick="cancelTool()">取消</button>
+<label style="margin-left:auto"><input id=heat type=checkbox onchange="render()">热力图</label>
+<label id=markerControl hidden title="青框为行人检测结果，黄点为估计头位"><input type=checkbox id=marks checked onchange="render()">框与头位点</label>
+<label><input type=checkbox id=showgrid onchange="render()">分区点数</label></nav>
+<div id=editrow hidden class=flex><button id=add onclick="review('add')">＋ 补点</button><button id=sub onclick="review('sub')">− 排除</button><button id=undo onclick="edits.pop();render()">撤销</button></div>
+<div role=status id=notice hidden></div>
+<div id=viewbar>
+<span id=badge>AI 生成</span>
+<button id=fitPhoto onclick="changeZoom(1)" title="显示完整照片">全图</button>
+<button id=fillPhoto onclick="changeZoom(+this.dataset.factor)" title="铺满视窗后拖动查看">铺满</button>
+<button id=less onclick="changeZoom(zoom/1.5)" aria-label="缩小">−</button><span id=zoomValue>100%</span><button id=more onclick="changeZoom(zoom*1.5)" aria-label="放大">＋</button>
+<button id=expandPhoto onclick="largeView()" aria-pressed=false>大图</button><b id=compactCount></b><small>双击放大 · 拖动平移 · Ctrl + 滚轮缩放</small></div>
+<div id=stage><canvas id=c width=960 height=540 tabindex=0 aria-label="照片与识别结果，方向键平移，加减键缩放，0 恢复全图"></canvas></div>
+<div id=meta class=flex><i id=statusText>加载中…</i><small id=info></small></div>
+<hr><h3>俯拍样图　<small>AI 生成</small></h3><div id=strip></div></section>
+<aside><h3 id=scope>全图人数</h3><div id=metrics class=flex><div><b id=count>—</b> 人</div><div><em id=density>—</em><small>人 / ㎡</small></div></div>
+<div id=tileblock hidden><small>区域内各格人数</small><div id=tiles></div></div>
+<div id=audit hidden></div><div id=engine>自动识别</div>
+<div id=flow hidden><h3>出入口统计</h3><div class=flex>进入 <em id=enter>—</em>　离开 <em id=leave>—</em></div>
+<label>图片间隔（秒）<input id=dt type=number value=1 min=.01 step=any></label>
+<h3>人数趋势</h3><div id=forecast></div><small>使用同机位等间隔图，按文件名排序。箭头指向进入侧。</small></div>
+<details id=limits style="margin-top:18px"><summary>预警设置</summary>
+<label>区域面积（㎡）<input id=area type=number min=0.01 step=any value=30></label>
+<p>面积默认 30 ㎡，划区后请按实际情况填写。</p>
+<h3>密度等级　<small>人 / ㎡</small></h3>
+<div class=levels><label>Ⅱ<input id=y type=number step=.05 value=.2></label><label>Ⅲ<input id=o type=number step=.05 value=.4></label><label>Ⅳ<input id=r type=number step=.05 value=.6></label></div>
+<p id=levelHint>请输入递增阈值。</p>
+<h3>拥挤提示</h3><label>全图人数达到<input id=limitAll type=number min=1 step=1 value=200></label>
+<label>任一格人数达到<input id=limitTile type=number min=1 step=1 value=35></label>
+<p>满足任一条件即提示，阈值仅供演示。</p></details>
+<details id=settings><summary>识别设置</summary>
+<select id=choice aria-label="识别模式"><option value=auto>自动选择</option><option value=density>密集人群 · CSRNet</option><option value=body>稀疏行人 · YOLOX</option></select>
+<label>置信度<input id=conf type=range min=12 max=90 value=12><span id=cv></span></label>
+<small>默认 12%，低阈值可能增加误检。密集模式仅筛选辅助框与头位点。切换模式或调节稀疏模式置信度会清空人工调整。</small></details>
+</aside></main>
+<footer>支持拖入图片。多选同机位连续图片可统计进出和趋势。仅供人工复核，禁用真实监控。<details><summary>查看识别说明与素材要求</summary>自动模式按 CSRNet 估计值初筛，达到 100 人时采用密度图积分，否则使用 YOLOX 行人检测。连续图沿用首帧模型。换模型或阈值会重置人工调整。<br>仅供人工复核 · 不识别身份，不自动处置。请仅导入许可的公开数据集、AI 生成图或经同意的自拍图，禁用真实监控。<br>图片仅在本机处理。远景、重叠及遮挡可能导致漏计，跨线统计需要短间隔图片。</details></footer>
+<script>
+
+const $=id=>document.getElementById(id),g=c.getContext('2d'),full=[[0,0],[1,0],[1,1],[0,1]]
+let frames=[],roi=full,gate=[],draft=[],tool='',job=0,img,W,H
+let strategy='auto',point=false,areaEdited=false
+function tileCounts(points){
+ let bins=Array(9).fill(0)
+ for(let [x,y] of points)bins[Math.min(2,Math.floor(3*y))*3+Math.min(2,Math.floor(3*x))]++
+ return bins
+}
+function resetWarning(){
+ warning.hidden=true;document.body.classList.remove('danger');document.title='观澜 01 V3.5 · 客流研判'
+}
+function masses(f,regional=false){
+ const bins=Array(9).fill(0),h=f.grid.length,w=f.grid[0].length
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  let x=(i+.5)/w,y=(j+.5)/h
+  if(!regional||inside([x,y]))bins[Math.floor(y*3)*3+Math.floor(x*3)]+=f.grid[j][i]
+ }
+ let rounded=bins.map(Math.floor),n=regional&&roi!==full?Math.round(bins.reduce((a,b)=>a+b,0)):f.estimate
+ let order=bins.map((a,i)=>i).sort((i,j)=>bins[j]-rounded[j]-(bins[i]-rounded[i]))
+ const delta=n-rounded.reduce((a,b)=>a+b,0);for(let i=0;i<delta;i++)rounded[order[i]]++
+ return {n,bins:rounded}
+}
+function alertRule(f,idx,points,regionRed){
+ const totalLimit=limitAll.validity.valid&&+limitAll.value>=1?+limitAll.value:200
+ const cellLimit=limitTile.validity.valid&&+limitTile.value>=1?+limitTile.value:35
+ let bins=points.bins,peak=Math.max(...bins),pos=bins.indexOf(peak)
+ let reasons=[]
+ if(points.n>=totalLimit)reasons.push('全图估计 '+points.n+' 人 ≥ '+totalLimit)
+ if(peak>=cellLimit)reasons.push(['左上','上中','右上','左中','中心','右中','左下','下中','右下'][pos]+'格 '+peak+' 人 ≥ '+cellLimit)
+ if(regionRed)reasons.push('区域密度达到设定上限')
+ return reasons.length?{idx,reasons,peak,pos,local:peak>=cellLimit,guard:!f.isMap}:null
+}
+function checkWarning(series,valid){
+ let current=null,prior=null
+ for(let i=0;i<frames.length;i++){
+  const f=frames[i],a=series[i],regionRed=areaEdited&&valid&&(f.isMap?masses(f,true).n:a.filter(inside).length)/Number(area.value)>=Number(r.value)
+  let found=alertRule(f,i,masses(f),regionRed)
+  if(i===frames.length-1)current=found
+  else if(found)prior=found
+ }
+ let item=current||prior
+ if(!item){resetWarning();return null}
+ document.body.classList.toggle('danger',!!current)
+ warning.classList.toggle('history',!current)
+ let title=current?'⚠ 疑似高度拥挤 · 请立即复核':'⚠ 本批次曾出现拥挤提示'
+ let text=(lastInput[0].length>1?'第 '+(item.idx+1)+' 张 · ':'')+item.reasons.join('　/　')
+ let detail=(item.guard?'密度图独立复查，可能与人体框数不同。':'')+'画面估计仅供人工核对，请检查密集区、遮挡和背景误报。'
+ if(alarmTitle.textContent!==title)alarmTitle.textContent=title
+ if(why.textContent!==text)why.textContent=text
+ if(advice.textContent!==detail)advice.textContent=detail
+ warning.hidden=false;document.title=title+' | 观澜 01'
+ return current
+}
+for(let el of [limitAll,limitTile])el.oninput=render
+area.addEventListener('input',()=>{areaEdited=true;render()})
+
+choice.onchange=()=>{strategy=choice.value;run(...lastInput)}
+let editing=false
+function cancelTool(){tool='';draft=[];editing=false;render()}
+function toggleEdit(){editing=!editing;tool='';draft=[];render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tool||editing)cancelTool();else if(document.body.classList.contains('large'))largeView()}})
+function configure(data){
+ point=data.isMap
+ engine.textContent=(point?'密度估算 · CSRNet':'行人检测 · YOLOX')+(strategy==='auto'?'　自动选择':'')
+ markerControl.hidden=!point
+ marks.checked=true
+ conf.value=conf.min
+ heat.checked=point
+}
+function mode(t){
+ editing=false
+ if(t==='roi'&&tool===t){if(draft.length<3)return;roi=draft;tool='';draft=[]}
+ else{tool=t;draft=[]}
+ render()
+}
+function reset(){roi=full;gate=[];cancelTool()}
+let edits=[],visible=[],ready=false
+function clearReview(){edits=[];cancelTool()}
+function review(t){if(!ready)return;tool=tool===t?'':t;draft=[];render()}
+function placePoint(e){
+let [x,z]=sceneXY(e)
+if(!tool||x<0||z<0||x>=1||z>=1)return
+if(tool==='add'||tool==='sub'){
+ if(tool==='add'&&!inside([x,z])){notice.textContent='该点在统计区外，请点区域内或切回全画面';return}
+ if(tool==='add')edits.push({add:[x,z,[x,z,x,z,1,'manual']]})
+ else{
+ let hits=visible.filter(([u,v,[l,t,r,b]])=>(x>=l&&x<=r&&z>=t&&z<=b)||dist([x,z],[u,v])<.016)
+ hits.sort((a,b)=>dist(a,[x,z])-dist(b,[x,z]))
+ if(!hits.length){notice.textContent='未选中目标，请点击标记点';return}
+ edits.push({remove:hits[0][2]})
+ }
+ let old=+count.textContent;render();notice.textContent=(tool==='add'?'已补点':'已排除')+' · 区域 '+old+' → '+count.textContent+' 人 · 可继续点击或退出工具';return
+}
+draft.push([x,z]);if(tool==='gate'&&draft.length===2){if(dist(...draft)>.01)gate=draft;tool='';draft=[]}render()}
+function inside([x,y]){let ok=false;for(let i=0,j=roi.length-1;i<roi.length;j=i++){let [a,b]=roi[i],[u,v]=roi[j];if((b>y)!=(v>y)&&x<(u-a)*(y-b)/(v-b)+a)ok=!ok}return ok}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),side=([a,b],[x,y],[u,v])=>(x-a)*(v-b)-(y-b)*(u-a)
+function crossings(series){
+ let n=[0,0]
+ for(let i=1;i<series.length;i++){
+ let pairs=[],A=series[i-1],B=series[i],used=new Set()
+ for(let a of A)for(let b of B)if(dist(a,b)<.16)pairs.push([dist(a,b),a,b])
+ for(let [,a,b] of pairs.sort((a,b)=>a[0]-b[0])){
+ if(used.has(a)||used.has(b))continue;used.add(a);used.add(b)
+ let s=side(...gate,a),t=side(...gate,b)
+ if((s>0)!=(t>0)&&side(a,b,gate[0])*side(a,b,gate[1])<=0)n[+(t<=0)]++
+ }}return n}
+function path(points,color,closed=false){
+ if(!points.length)return;g.beginPath();for(let [x,y] of points)g.lineTo(x*W,y*H)
+ if(closed)g.closePath();g.strokeStyle=color;g.lineWidth=2.3*unit;g.stroke()
+ for(let [x,y] of points){g.fillStyle=color;g.fillRect(x*W-3*unit,y*H-3*unit,6*unit,6*unit)}}
+function render(){
+ undo.disabled=!edits.length
+ add.textContent=tool==='add'?'完成补点':'＋ 补点'
+ sub.textContent=tool==='sub'?'完成排除':'− 排除'
+ const multi=!!lastInput&&lastInput[0].length>1
+ document.body.classList.toggle('edit',!!tool)
+ editrow.hidden=!editing;correct.hidden=multi||point;correct.textContent=editing?'完成复核':'人工复核'
+ correct.classList.toggle('on',editing)
+ line.hidden=!multi;reverseLine.hidden=!multi||!gate.length;flow.hidden=!multi
+ line.textContent=gate.length?'重画出入口线':'画出入口线'
+ cancel.hidden=tool!=='roi'&&tool!=='gate'
+ whole.hidden=roi===full||tool==='roi'
+ draw.textContent=tool==='roi'?'完成划区':'绘制区域'
+ for(let el of [add,sub])el.classList.toggle('on',tool===el.id)
+ notice.hidden=!tool&&!editing
+ notice.textContent=({add:'点漏检行人的'+(point?'头部中心':'脚底')+'补入一人。',sub:'点误检目标即可排除，撤销可恢复。',roi:'依次点击至少三个顶点，完成后点击「完成划区」。',gate:'请点击出入口线的两个端点，箭头指向进入侧。'})[tool]||'漏检选「补点」，误检选「排除」，然后点击画面。'
+ if(!frames.length)return
+ if(point&&!tool){notice.hidden=false;notice.textContent=legendFor(frames.at(-1),multi)}
+ cv.textContent=conf.value+'%'
+ const series=frames.map(f=>f.boxes.filter((b,i)=>!f.shadows.includes(i)&&!f.uncertain.includes(i)&&!f.rejected.includes(i)&&b[4]>=(point ? .30 : conf.value/100)).map(b=>[(b[0]+b[2])/2,Math.min(.999999,b[3]),b]))
+ let all=series.at(-1),raw=all.filter(inside).length,last=frames.at(-1)
+ for(let e of edits)if(e.add)all.push(e.add);else{let i=all.findIndex(a=>a[2]===e.remove);if(i>=0)all.splice(i,1)}
+ visible=all
+ let pts=all.filter(inside),N=point?masses(last,true).n:pts.length
+ audit.hidden=!editing&&!edits.length
+ audit.textContent='自动 '+raw+' 人 · 复核后 '+N+' 人'
+ compactCount.textContent=(roi===full?'':'区内 ')+(point?'约 ':'')+N+' 人'
+ count.textContent=N;scope.textContent=(point?'估算 · ':'')+(roi===full?'全图人数':'区域人数 · 全图 '+(point?last.estimate:all.length)+' 人')
+ let d=N/+area.value,T=[+y.value,+o.value,+r.value],k=T.filter(t=>d>=t).length
+ let valid=area.value>0&&T[0]>0&&T[0]<T[1]&&T[1]<T[2]
+ density.textContent=valid?+d.toFixed(4):'—'
+ levelHint.textContent=valid?'当前为 '+['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]+' 级'+(areaEdited?'':' · 面积为演示值'):'请检查面积及递增阈值'
+ try{localStorage.setItem('levels35',JSON.stringify({level:valid?k+1:0,density:density.textContent,area:area.value,user:areaEdited,limits:T,at:Date.now()}))}catch{}
+ let alarm=checkWarning(series,valid)
+ setView()
+ g.drawImage(img,0,0,W,H)
+ if(heat.checked&&point){
+  let opacity=marks.checked&&markerBoxes(last)?.length?136:205
+  if(last.heatCap!==opacity){
+  let l=last.layer=document.createElement('canvas'),z=l.getContext('2d'),w=l.width=last.grid[0].length,h=l.height=last.grid.length
+  last.heatCap=opacity
+  let map=z.createImageData(w,h),pixels=map.data,values=last.grid.flat(),top=Math.max(.001,...values)
+  values.forEach((v,i)=>{let a=Math.sqrt(v/top);pixels[i*4]=Math.min(255,a*490);pixels[i*4+1]=Math.min(230,510*(1-a));pixels[i*4+2]=Math.max(0,240-460*a);pixels[i*4+3]=Math.min(opacity,360*a)})
+  z.putImageData(map,0,0)}
+  g.save();path(roi,'transparent',true);g.clip();g.drawImage(last.layer,0,0,W,H);g.restore()
+ }
+ if(heat.checked&&!point){
+ g.save();path(roi,'transparent',true);g.clip()
+ let layer=document.createElement('canvas'),ctx=layer.getContext('2d'),w=layer.width=Math.max(1,Math.round(W/4)),h=layer.height=Math.max(1,Math.round(H/4))
+ ctx.globalCompositeOperation='lighter'
+ for(let [a,b] of pts){let x=a*w,z=b*h,R=point?Math.max(5,Math.min(20,210/Math.sqrt(N+1))):24,q=ctx.createRadialGradient(x,z,0,x,z,R);q.addColorStop(0,'rgba(255,255,255,.47)');q.addColorStop(1,'transparent');ctx.fillStyle=q;ctx.fillRect(x-R,z-R,2*R,2*R)}
+ let pixels=ctx.getImageData(0,0,w,h),p=pixels.data
+ for(let i=0;i<p.length;i+=4){let v=p[i+3]/255;p[i]=Math.max(0,Math.min(255,(v-.3)*680));p[i+1]=Math.min(236,35+700*(1-v));p[i+2]=Math.max(0,241-350*v);p[i+3]=Math.min(190,v*320)}
+ ctx.putImageData(pixels,0,0);g.drawImage(layer,0,0,W,H);g.restore()}
+ if(point&&marks.checked&&last.markers)drawPeople(markerBoxes(last))
+ if(point&&last.markerMs)info.textContent=(multi?frames.length+' 张 · 末张 ':'')+'计数 '+last.ms+' ms · 标记 '+last.markerMs+' ms'
+ const highlights=new Set((last.refined||[]).map(i=>last.boxes[i]));if(!point)for(let [x,h,bb] of all){let [l,t,j,b]=bb;g.strokeStyle=g.fillStyle=inside([x,h])?(bb[5]?'#ffffff':highlights.has(bb)?'#ffce42':'#53ffda'):'#a6adba';g.lineWidth=1.6*unit;g.strokeRect(l*W,t*H,(j-l)*W,(b-t)*H);g.beginPath();g.arc(x*W,h*H,(bb[5]?6:3.5)*unit,0,7);if(point){g.strokeStyle='#062134';g.lineWidth=2;g.stroke()}g.fill()}
+ for(let e of edits)if(e.remove){let [l,t,r,b]=e.remove;let x=(l+r)*W/2,y=b*H;g.strokeStyle='#ff6262';g.lineWidth=4;g.beginPath();g.moveTo(x-9,y-9);g.lineTo(x+9,y+9);g.moveTo(x+9,y-9);g.lineTo(x-9,y+9);g.stroke()}
+ tileblock.hidden=!showgrid.checked
+ if(showgrid.checked){
+  let vals=Array(9).fill(0)
+  for(let [x,y] of pts)vals[Math.min(2,Math.floor(y*3))*3+Math.min(2,Math.floor(x*3))]++
+  if(point)vals=masses(last,true).bins
+  tiles.innerHTML=vals.map(v=>'<span>'+v+'</span>').join('')
+  g.save();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.4*unit;g.setLineDash([6*unit,4*unit])
+  vals.forEach((n,i)=>{let x=i%3*W/3,y=Math.floor(i/3)*H/3;g.strokeRect(x,y,W/3,H/3);g.save();g.translate(x,y);g.scale(unit,unit);g.font='bold 14px Arial';const len=g.measureText(n).width+12;g.fillStyle='#06162fe6';g.fillRect(3,3,len,21);g.fillStyle='white';g.fillText(n,9,19);g.restore()})
+  g.restore()
+ }
+ if(alarm?.local){
+  let col=alarm.pos%3,row=Math.floor(alarm.pos/3)
+  g.save();g.translate(col*W/3,row*H/3);g.scale(unit,unit)
+  g.strokeStyle='#ff4358';g.lineWidth=3;g.strokeRect(1.5,1.5,px/3-3,py/3-3)
+  const label=px>340?'重点 '+alarm.peak+' 人':String(alarm.peak)
+  if(px>135&&py>78&&(!showgrid.checked||roi===full)){
+   g.font='bold 14px Arial';g.fillStyle='#ac1030';g.fillRect(2,2,g.measureText(label).width+14,23);g.fillStyle='white';g.fillText(label,9,19)
+  }
+  g.restore()
+ }
+ if(roi!==full)path(roi,'#58ecfa',true);path(draft,'white');path(gate,'#ffcf58')
+ if(gate.length){let [[a,b],[u,v]]=gate,X=(a+u)/2*W,Y=(b+v)/2*H;g.save();g.translate(X,Y);g.rotate(Math.atan2((v-b)*H,(u-a)*W));g.fillStyle='#ffcf58';g.fillRect(-2,0,4,36);g.beginPath();g.moveTo(-10,30);g.lineTo(10,30);g.lineTo(0,45);g.fill();g.restore()}
+ g.restore()
+ let ns=series.map((s,i)=>point?masses(frames[i],true).n:s.filter(inside).length),m=ns.length
+ let flows=m>1&&gate.length?crossings(series):['—','—'];enter.textContent=flows[0];leave.textContent=flows[1]
+ forecast.textContent=m<3||dt.value<=0?'至少需要 3 张等间隔图片': [5,10].map(t=>'+'+t+' 分钟 ≈ '+Math.max(0,Math.round(N+(N-ns[0])*60*t/((m-1)*dt.value)))+' 人').join('　')+'（线性外推）'
+}
+for(let el of [area,y,o,r,conf,dt])el.oninput=el===conf?()=>point?render():clearReview():render
+let lastInput=null
+async function run(files,name){
+ let newSet=lastInput&&files!==lastInput[0]
+ if(newSet){roi=full;gate=[];areaEdited=false;area.value=30}
+ badge.textContent=name.startsWith('AI 生成')?'AI 生成':'本地图片'
+ if(!name.startsWith('AI 生成'))for(let el of strip.children)el.className=''
+ compactCount.textContent='分析中…';scope.textContent='全图人数';ready=false;choice.disabled=draw.disabled=correct.disabled=line.disabled=true;tileblock.hidden=true;engine.textContent='识别中…'
+ lastInput=[files,name]
+ resetWarning();let id=++job;frames=[];clearReview();audit.hidden=true;for(let el of [count,density,enter,leave,forecast])el.textContent='—'
+ resetView();g.resetTransform();g.clearRect(0,0,c.width,c.height);info.textContent=''
+ let route='/'+strategy
+ try{for(let f of files){
+ statusText.textContent='分析中 '+(frames.length+1)+' / '+files.length
+ let bitmap=await createImageBitmap(f),res=await fetch(route+(files.length>1?'-series':''),{method:'POST',body:f}),data=await res.json()
+ if(id!==job){bitmap.close();return}
+ if(!frames.length){configure(data);if(strategy==='auto')route=point?'/density':'/body'}
+ img?.close();img=bitmap
+ if(frames.length)delete frames.at(-1).layer
+ const scale=1280/Math.max(img.width,img.height)
+ W=img.width*scale;H=img.height*scale;frames.push(data);render()
+ info.textContent=(files.length>1?frames.length+' 张 · 末张 ':'')+'计数 '+data.ms+' ms'
+ }ready=true;choice.disabled=draw.disabled=correct.disabled=line.disabled=false;statusText.textContent=name
+ if(point)requestMarkers(files.at(-1),id,frames.at(-1))
+ }catch{if(id===job){notice.hidden=false;resetWarning();engine.textContent="读取未完成";notice.textContent="请重新选择图片";compactCount.textContent='读取失败';statusText.textContent='读取失败，请换用 30 MB 以内的 JPG 或 PNG';for(let el of [count,density,enter,leave,forecast])el.textContent='—';frames=[]}}}
+function loadFiles(list){
+ let files=[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh',{numeric:true}))
+ if(files.length){selection++;run(files,files.at(-1).name)}
+}
+window.ondragover=e=>e.preventDefault()
+window.ondrop=e=>{e.preventDefault();loadFiles(e.dataTransfer.files)}
+picker.onchange=()=>{loadFiles(picker.files);picker.value=''}
+let selection=0;heat.oninput=()=>{heat.dataset.user='1'}
+for(let [i,label] of ['站口人群','十字路口','早高峰','车辆道闸','雾天行人','站口排队'].entries()){
+ let a=document.createElement('button'),pic=new Image();pic.src='/'+i;a.append(pic,label);strip.append(a)
+ a.onclick=async()=>{let key=++selection;for(let b of strip.children)b.className='';a.className='active'
+ let file=await (await fetch(pic.src)).blob();if(key!==selection)return
+ reset();run([file],'AI 生成 · '+label)}
+}
+</script>
+<script src="/viewer.js"></script>
+<script>
+strip.firstChild.click()
+</script>
+
+
+

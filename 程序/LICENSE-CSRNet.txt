@@ -1,0 +1,27 @@
+CSRNet weights published by rootstrap-org
+Source: https://huggingface.co/rootstrap-org/crowd-counting/tree/1c8d69ebfdc4380baaaade2fb0b0f006f8bc04c2
+Model card declares the MIT License. See CSRNet-model-card.md.
+Original weights.pth SHA-256: 6d890bd6232e3b48e0e228525f22946d12fdbb102afc6487e6f6f899e2b70f45
+Conversion: independent ONNX inference graph with the above checkpoint tensors, no retraining.
+Model authors: Yuhong Li, Xiaofan Zhang and Deming Chen, CSRNet, CVPR 2018.
+
+MIT License
+Copyright (c) the respective copyright holders of the rootstrap-org/crowd-counting model
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

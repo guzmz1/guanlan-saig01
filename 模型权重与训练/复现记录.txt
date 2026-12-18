@@ -1,0 +1,17 @@
+Python 3.11.16 / NumPy 2.2.6
+SHA-256 OK  s.onnx
+SHA-256 OK  csr.onnx
+SHA-256 OK  view.npy
+SHA-256 OK  pole25.npy
+All 279 vectors match the original images.
+view.npy  n=91, pos=43, neg=48, max_abs_diff=0, file_identical=True
+pole25.npy  n=124, pos=43, neg=81, max_abs_diff=0, file_identical=True
+Holdout candidates only. Shadow rules and detector misses excluded.
+threshold   stage        TP  FP  FN  TN   precision   recall
+0.30        score       90  14   0  30    86.54%    100.00%
+0.30        view        89   0   1  44    100.00%    98.89%
+0.30        view+pole   89   0   1  44    100.00%    98.89%
+0.12        score       90  44   0   0    67.16%    100.00%
+0.12        view        89   3   1  41    96.74%    98.89%
+0.12        view+pole   89   3   1  41    96.74%    98.89%
+PASS
