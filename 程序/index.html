@@ -54,8 +54,26 @@ body.large{max-width:none;padding:8px 12px}
 #compactCount{display:none;color:#64e6d4;font-size:14px;margin-left:auto}
 .large #compactCount{display:block}
 @media(max-width:940px){#compactCount{display:block}#viewbar{gap:4px}#viewbar button{padding:4px 7px}}
+body.light{background:#f1f5f9;color:#0f172a}
+body.light section,body.light aside{background:#ffffff;border-color:#cbd5e1;color:#0f172a}
+body.light header strong span,body.light small,body.light footer,body.light label,body.light #meta,body.light #audit,body.light summary,body.light #limits summary,body.light #limits p,body.light nav label{color:#475569}
+body.light i,body.light #engine,body.light #compactCount{color:#0f766e}
+body.light button,body.light input,body.light select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+body.light button:hover,body.light .on{background:#0d9488;color:#ffffff;border-color:#0d9488}
+body.light #strip button{background:#f1f5f9;color:#0f172a}
+body.light #tiles span{background:#e2e8f0;color:#0f172a}
+body.light #notice{background:#ccfbf1;color:#115e59;border-left-color:#0d9488}
+body.light #stage{background:#e2e8f0}
+body.light #badge{background:#e2e8f0;color:#334155}
+body.light #zoomValue{color:#334155}
+body.light header a{color:#0f766e!important}
 </style>
-<header><strong><i>◩ 观澜</i> 01<span>客流研判</span></strong><small>V3.5 · 离线参赛版</small><i style="margin-left:auto">● 本地离线</i><a href="/admin" target="_blank" rel="noopener" style="color:#c3dbe9;text-decoration:none">运行后台</a><button id=upload title="多选可导入连续图片" class=on onclick="picker.click()">＋ 导入图片</button><input id=picker hidden type=file multiple accept="image/jpeg,image/png,image/webp"></header>
+<header><strong><i>◩ 观澜</i> 01<span>客流研判</span></strong><small>V3.5 · 离线参赛版</small><i style="margin-left:auto">● 本地离线</i><button id=themeBtn type=button onclick="toggleTheme()" title="切换明暗主题">☀ 浅色</button><a href="/admin" target="_blank" rel="noopener" style="color:#c3dbe9;text-decoration:none">运行后台</a><button id=upload title="多选可导入连续图片" class=on onclick="picker.click()">＋ 导入图片</button><input id=picker hidden type=file multiple accept="image/jpeg,image/png,image/webp"></header>
+<script>
+function applyTheme(t){document.body.classList.toggle('light',t==='light');const b=document.getElementById('themeBtn');if(b)b.textContent=t==='light'?'☾ 深色':'☀ 浅色'}
+function toggleTheme(){const next=document.body.classList.contains('light')?'dark':'light';localStorage.setItem('gl01_theme',next);applyTheme(next)}
+applyTheme(localStorage.getItem('gl01_theme')||'dark');
+</script>
 <div id=warning hidden role=alert aria-live=assertive aria-atomic=true><div class=row><strong id=alarmTitle></strong><span id=why></span></div><small id=advice></small></div>
 <main><section>
 

@@ -1,23 +1,29 @@
 <!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>观澜 01 · 运行后台</title>
 <style>
 *{box-sizing:border-box}body{background:#091421;color:#eaf6ff;font:15px/1.7 "Microsoft YaHei UI",sans-serif;max-width:1340px;margin:auto;padding:24px 4%}header,article,footer{display:flex;gap:20px;align-items:center;flex-wrap:wrap}h1{font-size:24px;margin:0}header{border-bottom:1px solid #294056;padding-bottom:18px}b,a,#state{color:#62e4cf}a{margin-left:auto;text-decoration:none}small,footer,th{font-size:13px;color:#9bb6c9}section{margin:20px 0;background:#102133;border:1px solid #273f53;border-radius:12px;padding:19px 24px}h2{font-size:17px;margin:0 0 12px}article>div{flex:1;min-width:175px}strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}td,th{padding:8px 10px;border-top:1px solid #283d51}section{overflow:auto}button{background:#1c334a;border:1px solid #34556a;color:#e5f8ff;border-radius:6px;padding:8px 14px;cursor:pointer}code{color:#9eeddf}footer{justify-content:space-between}
+@media(max-width:720px){body{padding:14px 3%}h1{font-size:19px}section{padding:14px}article>div{min-width:130px}strong{font-size:20px}}
+body.light{background:#f1f5f9;color:#0f172a}body.light section{background:#fff;border-color:#cbd5e1}body.light header{border-color:#cbd5e1}body.light b,body.light a,body.light #state{color:#0f766e}body.light small,body.light footer,body.light th{color:#475569}body.light td,body.light th{border-color:#e2e8f0}body.light button{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
 </style>
-<header><h1><b>◩ 观澜</b> 01　运行后台</h1><small>V3.5 · 本机推理服务</small><a href="/">打开研判界面 ↗</a><button onclick="update()">刷新记录</button></header>
-<section><article><div><small>服务状态</small><strong id=state>连接中</strong></div><div><small>密度模型推理设备</small><strong id=device>—</strong></div><div><small>ONNX Runtime</small><strong id=ort>—</strong></div><div><small>最近一次计数耗时</small><strong id=cost>—</strong></div></article></section>
-<section><h2>最近推理记录　<small>本次运行，最新在前</small></h2>
+<header><h1><b>◩ 观澜</b> 01　运行后台</h1><small>V3.5 · 本机推理与 SQLite 持久化服务</small><a href="/">打开研判界面 ↗</a><button id=themeBtn onclick="toggleTheme()">☀ 浅色</button><button onclick="update()">刷新记录</button></header>
+<section><article><div><small>服务状态</small><strong id=state>连接中</strong></div><div><small>密度模型推理设备</small><strong id=device>—</strong></div><div><small>ONNX Runtime</small><strong id=ort>—</strong></div><div><small>最近一次计数耗时</small><strong id=cost>—</strong></div><div><small>SQLite 持久化记录</small><strong id=dbcount>—</strong></div></article></section>
+<section><h2>最近推理记录　<small>SQLite 持久化存储，最新在前</small></h2>
 <table><thead><tr><th>本机时间</th><th>计数分支</th><th>远景复查</th><th>候选框</th><th>过滤</th><th>新增保留</th><th>保留框</th><th>密度估算</th><th>计数耗时</th></tr></thead><tbody id=jobs></tbody></table>
 <small>保留框按后端 12% 初筛统计，界面划区和手动复核会改变显示值。密集分支的辅助标记单独生成，耗时另计。</small></section>
 <section><h2>当前浏览器最近一次研判</h2><article id=limits></article></section>
 <section><h2>已加载权重</h2><article id=weights></article></section>
-<footer><span>仅在内存中保留最近 16 次推理摘要，不记录图片或文件名。</span><span id=tick></span></footer>
+<footer><span id=dbinfo>SQLite 本地持久化（guanlan01.db），不记录原始图片或个人身份信息。</span><span id=tick></span></footer>
 <script>
+function applyTheme(t){document.body.classList.toggle('light',t==='light');themeBtn.textContent=t==='light'?'☾ 深色':'☀ 浅色'}
+function toggleTheme(){const next=document.body.classList.contains('light')?'dark':'light';localStorage.setItem('gl01_theme',next);applyTheme(next)}
+applyTheme(localStorage.getItem('gl01_theme')||'dark');
 const cols=(el,items)=>{el.replaceChildren();for(const [k,v] of items){const div=document.createElement('div');for(const [tag,text] of [['small',k],['strong',v]]){let e=document.createElement(tag);e.textContent=text;div.append(e)}el.append(div)}}
 async function update(){
  try{
  const s=await (await fetch('/stats',{cache:'no-store'})).json()
- state.textContent='● 在线';ort.textContent=s.ort;device.textContent=s.device.includes('Dml')?'DirectML':'CPU';cost.textContent=s.history.length?s.history[0].ms+' ms':'—'
+ state.textContent='● 在线';ort.textContent=s.ort;device.textContent=s.device.includes('Dml')?'DirectML':'CPU';cost.textContent=s.history.length?s.history[0].ms+' ms':'—';dbcount.textContent=(s.db_total??s.history.length)+' 条'
+ if(s.db_file)dbinfo.textContent='SQLite 本地持久化（'+s.db_file+' · 共 '+(s.db_total??0)+' 条），不记录原始图片或身份信息。'
  jobs.replaceChildren()
- for(const q of s.history.slice(0,6)){const row=jobs.insertRow();for(const v of [q.time,q.mode,q.far?'已启用':'—',q.raw,q.drop,q.extra,q.body,q.estimate,q.ms+' ms'])row.insertCell().textContent=v}
+ for(const q of s.history.slice(0,10)){const row=jobs.insertRow();for(const v of [q.time,q.mode,q.far?'已启用':'—',q.raw,q.drop,q.extra,q.body,q.estimate,q.ms+' ms'])row.insertCell().textContent=v}
  if(!s.history.length)jobs.insertRow().insertCell().textContent='等待分析图片'
  const a=JSON.parse(localStorage.getItem('levels35')||'null')
  if(a)cols(limits,[['区域面积'+(a.user?'':' · 演示'),a.area+' ㎡'],['估计密度',a.density+' 人/㎡'],['密度等级',a.level?a.level+' / 4':'—'],['分级起点 · 人/㎡',a.limits.join('　')]])

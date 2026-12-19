@@ -1,12 +1,34 @@
 from pathlib import Path
-import io,json,time,webbrowser
+import io,json,sqlite3,time,webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import numpy as np,onnxruntime as ort
 from PIL import Image,ImageOps
 base=Path(__file__).resolve().parent
+DB_PATH=base/'guanlan01.db'
 from viewmodel import features
 from shadow import shadow_candidates
 import crowd
+
+def init_db():
+ with sqlite3.connect(DB_PATH,timeout=15) as con:
+  con.execute('PRAGMA journal_mode=WAL')
+  con.execute('''CREATE TABLE IF NOT EXISTS inspections(
+   id INTEGER PRIMARY KEY AUTOINCREMENT,
+   created_at TEXT NOT NULL,
+   route TEXT NOT NULL,
+   mode TEXT NOT NULL,
+   far INTEGER DEFAULT 0,
+   raw_boxes INTEGER DEFAULT 0,
+   dropped INTEGER DEFAULT 0,
+   extra_added INTEGER DEFAULT 0,
+   kept_boxes INTEGER DEFAULT 0,
+   density_estimate INTEGER DEFAULT 0,
+   elapsed_ms INTEGER DEFAULT 0)''')
+  con.execute('''CREATE TABLE IF NOT EXISTS settings(
+   key TEXT PRIMARY KEY,
+   value TEXT NOT NULL,
+   updated_at TEXT NOT NULL)''')
+init_db()
 weights=np.load(base/'view.npy')
 poleweights=np.load(base/'pole25.npy')
 samples=sorted((base.parent/'AI样图').glob('*.jpg'))
@@ -206,14 +228,27 @@ def overlay(data,extra=False):
  return dict(markers=[b for i,b in enumerate(boxes) if i not in shadows],ms=round((time.perf_counter()-start)*1000))
 
 from collections import deque
-recent=deque(maxlen=16)
+def load_recent(limit=20):
+ with sqlite3.connect(DB_PATH,timeout=15) as con:
+  con.row_factory=sqlite3.Row
+  rows=con.execute('SELECT * FROM inspections ORDER BY id DESC LIMIT ?',(limit,)).fetchall()
+  total=con.execute('SELECT COUNT(*) FROM inspections').fetchone()[0]
+ return [dict(time=r['created_at'],mode=r['mode'],ms=r['elapsed_ms'],raw=r['raw_boxes'],
+   drop=r['dropped'],estimate=r['density_estimate'],far=bool(r['far']),
+   extra=r['extra_added'],body=r['kept_boxes']) for r in rows],total
+
+recent=deque(load_recent(16)[0],maxlen=16)
 def record(result,route):
  if 'isMap' not in result:return
  blocked=set(result['rejected']+result['uncertain']+result['shadows'])
- recent.appendleft(dict(time=time.strftime('%H:%M:%S'),mode='CSRNet' if result['isMap'] else 'YOLOX-S',
+ item=dict(time=time.strftime('%Y-%m-%d %H:%M:%S'),mode='CSRNet' if result['isMap'] else 'YOLOX-S',
    ms=result['ms'],raw=len(result['boxes']),drop=len(blocked),estimate=result['estimate'],
    far=result.get('far',False),unsupported=len(result.get('unsupported',[])),
-   extra=len(set(result.get('added',[]))-blocked),body=len(result['boxes'])-len(blocked)))
+   extra=len(set(result.get('added',[]))-blocked),body=len(result['boxes'])-len(blocked))
+ recent.appendleft(item)
+ with sqlite3.connect(DB_PATH,timeout=15) as con:
+  con.execute('''INSERT INTO inspections(created_at,route,mode,far,raw_boxes,dropped,extra_added,kept_boxes,density_estimate,elapsed_ms)
+   VALUES(?,?,?,?,?,?,?,?,?,?)''',(item['time'],route,item['mode'],int(item['far']),item['raw'],item['drop'],item['extra'],item['body'],item['estimate'],item['ms']))
 
 class App(BaseHTTPRequestHandler):
  def send(self,data,mime):
@@ -226,9 +261,14 @@ class App(BaseHTTPRequestHandler):
   if self.path=='/':self.send((base/'index.html').read_bytes(),'text/html;charset=utf-8')
   elif self.path=='/admin':self.send((base/'admin.html').read_bytes(),'text/html;charset=utf-8')
   elif self.path=='/stats':
-   stats=dict(history=list(recent),device=crowd.net.get_providers()[0],ort=ort.__version__,
+   hist,total=load_recent(20)
+   stats=dict(history=hist,db_total=total,db_file=DB_PATH.name,device=crowd.net.get_providers()[0],ort=ort.__version__,
              weights={f:(base/f).stat().st_size for f in ['s.onnx','csr.onnx','view.npy','pole25.npy']})
    self.send(json.dumps(stats).encode(),'application/json')
+  elif self.path=='/api/settings':
+   with sqlite3.connect(DB_PATH,timeout=15) as con:
+    rows=con.execute('SELECT key,value FROM settings').fetchall()
+   self.send(json.dumps({k:v for k,v in rows}).encode(),'application/json')
   elif self.path=='/viewer.js':self.send((base/'viewer.js').read_bytes(),'text/javascript;charset=utf-8')
   elif self.path[1:].isdigit() and int(self.path[1:])<len(samples):self.send(samples[int(self.path[1:])].read_bytes(),'image/jpeg')
   else:self.send_error(404)
@@ -237,6 +277,14 @@ class App(BaseHTTPRequestHandler):
    size=int(self.headers['Content-Length'])
    if not 0<size<=30000000:raise ValueError
    data=self.rfile.read(size)
+   if self.path=='/api/settings':
+    payload=json.loads(data.decode('utf-8'))
+    now=time.strftime('%Y-%m-%d %H:%M:%S')
+    with sqlite3.connect(DB_PATH,timeout=15) as con:
+     for k,v in payload.items():
+      con.execute('INSERT INTO settings(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at',(str(k),json.dumps(v,ensure_ascii=False),now))
+    self.send(json.dumps({'ok':True}).encode(),'application/json')
+    return
    if self.path=='/markers-sparse':
     # Forced density view of a sparse scene keeps the sparse false-positive checks.
     persons=detect(data)
@@ -252,8 +300,10 @@ if __name__=='__main__':
  try:server=HTTPServer(('127.0.0.1',58735),App)
  except OSError:server=HTTPServer(('127.0.0.1',0),App)
  url='http://127.0.0.1:'+str(server.server_port)
- print(url,flush=True)
- try:crowd.estimate(samples[0].read_bytes());overlay_infer(Image.open(samples[0]).convert("RGB"))
+ print(f'[Guanlan-01] SQLite DB ready: {DB_PATH}',flush=True)
+ print(f'[Guanlan-01] Inference backend: {crowd.net.get_providers()[0]} (ONNX Runtime {ort.__version__})',flush=True)
+ print(f'[Guanlan-01] Server listening at: {url}',flush=True)
+ try:crowd.estimate(samples[0].read_bytes());overlay_infer(Image.open(samples[0]).convert("RGB"));print('[Guanlan-01] Model warmup complete.',flush=True)
  except Exception as e:print('Warmup:',e)
  webbrowser.open(url)
  server.serve_forever()
